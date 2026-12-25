@@ -1,0 +1,74 @@
+#!/usr/bin/env python3
+"""Clipboard history picker: Meta+V -> choose an item -> Enter pastes it
+into the window that had focus. Uses Klipper's history over DBus, kdialog
+for the list, and a throwaway /dev/uinput keyboard to send Ctrl+V."""
+import fcntl, json, os, struct, subprocess, sys, time
+
+def klipper(method, *args):
+    out = subprocess.run(
+        ["busctl", "--user", "call", "org.kde.klipper", "/klipper",
+         "org.kde.klipper.klipper", method, *args, "--json=short"],
+        capture_output=True, text=True, check=True).stdout
+    return json.loads(out)["data"][0] if out.strip() else None
+
+def pick(items):
+    args = ["kdialog", "--title", "Portapapeles", "--geometry", "700x450",
+            "--menu", "Elige y pulsa Enter para pegar:"]
+    for i, text in enumerate(items):
+        label = " ".join(text.split())  # collapse newlines/whitespace
+        if len(label) > 90:
+            label = label[:87] + "..."
+        # Prefix with the number so a label never starts with "-" (kdialog
+        # would parse it as an option and exit without showing anything).
+        args += [str(i), f"{i + 1}. {label or '(vacío)'}"]
+    r = subprocess.run(args, capture_output=True, text=True)
+    if r.returncode != 0 and r.stderr.strip():
+        subprocess.run(["notify-send", "clip-paste: error", r.stderr.strip()[:300]])
+    return int(r.stdout.strip()) if r.returncode == 0 and r.stdout.strip() else None
+
+# --- uinput key injection (stdlib only) ---
+UI_SET_EVBIT, UI_SET_KEYBIT = 0x40045564, 0x40045565
+UI_DEV_SETUP, UI_DEV_CREATE, UI_DEV_DESTROY = 0x405C5503, 0x5501, 0x5502
+EV_SYN, EV_KEY = 0, 1
+KEY_LEFTCTRL, KEY_LEFTSHIFT, KEY_V = 29, 42, 47
+
+def send_keys(keys):
+    fd = os.open("/dev/uinput", os.O_WRONLY | os.O_NONBLOCK)
+    try:
+        fcntl.ioctl(fd, UI_SET_EVBIT, EV_KEY)
+        for k in keys:
+            fcntl.ioctl(fd, UI_SET_KEYBIT, k)
+        setup = struct.pack("HHHH80sI", 0x03, 0x1234, 0x5678, 1,
+                            b"clip-paste-kbd", 0)
+        fcntl.ioctl(fd, UI_DEV_SETUP, setup)
+        fcntl.ioctl(fd, UI_DEV_CREATE)
+        time.sleep(0.3)  # let KWin register the new device
+
+        def ev(t, c, v):
+            os.write(fd, struct.pack("llHHi", 0, 0, t, c, v))
+        for k in keys:                 # press in order
+            ev(EV_KEY, k, 1); ev(EV_SYN, 0, 0); time.sleep(0.01)
+        for k in reversed(keys):       # release in reverse
+            ev(EV_KEY, k, 0); ev(EV_SYN, 0, 0); time.sleep(0.01)
+        time.sleep(0.05)
+        fcntl.ioctl(fd, UI_DEV_DESTROY)
+    finally:
+        os.close(fd)
+
+def main():
+    items = klipper("getClipboardHistoryMenu") or []
+    if not items:
+        subprocess.run(["notify-send", "Portapapeles", "El historial está vacío"])
+        return
+    idx = pick(items)
+    if idx is None:
+        return
+    klipper("setClipboardContents", "s", items[idx])
+    time.sleep(0.15)  # let focus return to the previous window
+    if "--terminal" in sys.argv:
+        send_keys([KEY_LEFTCTRL, KEY_LEFTSHIFT, KEY_V])
+    else:
+        send_keys([KEY_LEFTCTRL, KEY_V])
+
+if __name__ == "__main__":
+    main()

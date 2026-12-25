@@ -1,0 +1,11 @@
+{
+  "KPlugin": {
+    "Id": "doubletap-maximize",
+    "Name": "Double-tap Super+Up to maximize",
+    "Description": "Maximizes the active window when Super+Up is pressed twice quickly",
+    "Version": "1.0"
+  },
+  "KPackageStructure": "KWin/Script",
+  "X-Plasma-API": "javascript",
+  "X-Plasma-MainScript": "code/main.js"
+}

@@ -1,0 +1,3 @@
+# Applications started at login (names from /usr/share/applications)
+steam
+rancher-desktop

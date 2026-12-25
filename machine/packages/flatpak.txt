@@ -1,0 +1,8 @@
+# Flathub application | name
+com.discordapp.Discord | Discord
+com.obsproject.Studio | OBS Studio
+com.spotify.Client | Spotify
+com.usebruno.Bruno | Bruno
+md.obsidian.Obsidian | Obsidian
+org.kde.krita | Krita
+org.qbittorrent.qBittorrent | qBittorrent

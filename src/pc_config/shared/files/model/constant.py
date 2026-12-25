@@ -1,0 +1,9 @@
+"""File modes and template markers."""
+
+EXECUTABLE = 0o755
+HOME_MARKER = b"@HOME@"
+OWNER_ONLY = 0o600
+OWNER_ONLY_FOLDER = 0o700
+READABLE = 0o644
+SSH_FOLDER = ".ssh"
+TEMPLATE_SUFFIX = ".tmpl"

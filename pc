@@ -1,0 +1,10 @@
+#!/usr/bin/env bash
+# Starts pc_config with uv, installing uv first on a new machine.
+set -euo pipefail
+root=$(cd "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")" && pwd)
+export PATH="$HOME/.local/bin:$HOME/.bun/bin:$PATH"
+if ! command -v uv > /dev/null; then
+  echo "Installing uv, which runs this program..."
+  curl -fsSL https://astral.sh/uv/install.sh | INSTALLER_NO_MODIFY_PATH=1 sh
+fi
+exec uv run --quiet --locked --no-dev --project "$root" pc-config "$@"

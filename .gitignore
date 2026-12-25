@@ -1,0 +1,17 @@
+# Private settings: see machine/local.example/ and the README
+/machine/local/
+
+# Python-generated files
+__pycache__/
+*.py[oc]
+dist/
+*.egg-info
+
+# Tests
+.coverage
+.mypy_cache/
+.pytest_cache/
+.ruff_cache/
+
+# Virtual environments
+.venv

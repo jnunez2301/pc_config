@@ -1,0 +1,16 @@
+# Fedora KDE with a normal user, close to a fresh install but without systemd.
+FROM registry.fedoraproject.org/fedora:45
+# KWin's capability is removed because containers may not grant it.
+RUN dnf install -y --setopt=install_weak_deps=False \
+      plasma-desktop plasma-workspace kwin plasma-lookandfeel-fedora qt6-qttools \
+      sudo flatpak pciutils findutils diffutils libcap procps-ng util-linux which \
+      dbus-daemon dbus-tools fcitx5 glibc-langpack-es ffmpeg-free shellcheck \
+      kde-cli-tools kscreen dolphin kwrite spectacle mesa-dri-drivers \
+      google-noto-sans-fonts xdg-user-dirs git zsh \
+    && dnf clean all \
+    && setcap -r /usr/bin/kwin_wayland \
+    && useradd -m -G wheel tester \
+    && echo 'tester ALL=(ALL) NOPASSWD: ALL' > /etc/sudoers.d/tester
+USER tester
+ENV USER=tester LANG=es_ES.UTF-8
+WORKDIR /home/tester

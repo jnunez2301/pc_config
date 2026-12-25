@@ -1,0 +1,7 @@
+{
+    "workbench.iconTheme": "material-icon-theme",
+    "workbench.colorTheme": "One Dark Pro Darker",
+    "editor.minimap.enabled": false,
+    "claudeCode.newLook": true,
+    "git.autofetch": true
+}

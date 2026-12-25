@@ -1,0 +1,3 @@
+gemma3
+translategemma
+qwen3.5:4b

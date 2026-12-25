@@ -1,0 +1,2 @@
+# tool name | what to pass to `uv tool install`
+translate-pdf-cli | git+https://github.com/Translafolio/translate_pdf_cli@main

@@ -1,0 +1,35 @@
+# RPM packages by category. NVIDIA and codecs have their own steps.
+
+# Browsers
+google-chrome-stable
+brave-browser
+
+# Development
+git
+gh
+nodejs
+python3-pip
+gcc            # with libpq-devel: builds psycopg2 for translate-pdf-cli
+libpq-devel
+codium
+rancher-desktop
+
+# Terminal
+zsh
+btop
+htop
+nmap
+net-tools
+python3-img2pdf
+
+# Media and games
+mpv
+steam
+
+# Japanese input
+fcitx5
+fcitx5-mozc
+fcitx5-qt
+fcitx5-gtk
+fcitx5-configtool
+kcm-fcitx5

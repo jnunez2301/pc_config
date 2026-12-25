@@ -1,0 +1,10 @@
+[user]
+	email = you@example.com
+	name = you
+[init]
+	defaultBranch = main
+[includeIf "hasconfig:remote.*.url:git@github.com:**"]
+	path = ~/.gitconfig-github
+[credential "https://github.com"]
+	helper =
+	helper = !/usr/bin/gh auth git-credential

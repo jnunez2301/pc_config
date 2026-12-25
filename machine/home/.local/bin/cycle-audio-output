@@ -1,0 +1,48 @@
+#!/usr/bin/env bash
+# Cycle the default audio output (PipeWire/PulseAudio) to the next available sink.
+# To leave an output out of the rotation, add part of its name to SKIP, e.g.:
+#   SKIP=("hdmi" "iec958")
+SKIP=()
+
+mapfile -t sinks < <(pactl list short sinks | awk '{print $2}')
+filtered=()
+for s in "${sinks[@]}"; do
+  keep=1
+  for pat in "${SKIP[@]}"; do [[ $s == *"$pat"* ]] && keep=0; done
+  (( keep )) && filtered+=("$s")
+done
+(( ${#filtered[@]} == 0 )) && exit 1
+
+current=$(pactl get-default-sink)
+next=${filtered[0]}
+for i in "${!filtered[@]}"; do
+  if [[ ${filtered[$i]} == "$current" ]]; then
+    next=${filtered[$(( (i + 1) % ${#filtered[@]} ))]}
+    break
+  fi
+done
+
+pactl set-default-sink "$next"
+# Move audio that is already playing to the new output
+for input in $(pactl list short sink-inputs | awk '{print $1}'); do
+  pactl move-sink-input "$input" "$next" 2>/dev/null
+done
+
+# Friendly names shown in the notification (match by part of the device name)
+friendly_name() {
+  case "$1" in
+    *hdmi*)          echo "🖥️  Monitor speakers (HDMI)" ;;
+    *Arctis_Nova*)   echo "🎧  Arctis Nova Pro headset" ;;
+    *Razer_Seiren*)  echo "🎙️  Razer Seiren V3 (headphone jack)" ;;
+    *iec958*)        echo "🔊  Digital output (S/PDIF)" ;;
+    *) LC_ALL=C pactl list sinks | awk -v s="$1" '$1=="Name:"{f=($2==s)} f && /Description:/{sub(/^[ \t]*Description: /,""); print; exit}' ;;
+  esac
+}
+
+case "$next" in
+  *Arctis*|*Seiren*) icon=audio-headphones ;;
+  *) icon=audio-speakers ;;
+esac
+
+notify-send -a "Audio" -i "$icon" -t 2000 -h string:x-canonical-private-synchronous:audio-cycle \
+  "Audio output changed" "$(friendly_name "$next")"

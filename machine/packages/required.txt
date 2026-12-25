@@ -1,0 +1,9 @@
+# Always installed: used by pc_config and by the scripts in machine/home/.local/bin
+curl
+desktop-file-utils
+kdialog
+libnotify
+pulseaudio-utils
+qt6-qttools
+unzip
+zstd

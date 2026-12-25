@@ -1,0 +1,2 @@
+# RPMs without a repository: package name | URL of the latest version
+dbeaver-ce | https://dbeaver.io/files/dbeaver-ce-latest-stable.x86_64.rpm

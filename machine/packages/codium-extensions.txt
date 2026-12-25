@@ -1,0 +1,10 @@
+anthropic.claude-code
+github.github-vscode-theme
+github.vscode-github-actions
+github.vscode-pull-request-github
+ms-python.debugpy
+ms-python.python
+ms-python.vscode-python-envs
+pkief.material-icon-theme
+tamasfe.even-better-toml
+zhuangtongfa.material-theme

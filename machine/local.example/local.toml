@@ -1,0 +1,4 @@
+# DNS server for the wired connection. Empty: leave DNS alone.
+dns_server = ""
+# Lines for /etc/hosts, such as "192.168.1.10 my-server"
+hosts = []

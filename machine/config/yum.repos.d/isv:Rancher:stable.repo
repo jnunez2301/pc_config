@@ -1,0 +1,7 @@
+[isv_Rancher_stable]
+name=Rancher stable packages (fedora)
+type=rpm-md
+baseurl=https://download.opensuse.org/repositories/isv:/Rancher:/stable/fedora/
+gpgcheck=1
+gpgkey=https://download.opensuse.org/repositories/isv:/Rancher:/stable/fedora/repodata/repomd.xml.key
+enabled=1
